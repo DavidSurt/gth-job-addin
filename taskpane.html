@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GTH Job Subject</title>
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", sans-serif;
+      font-size: 14px;
+      color: #323130;
+      background: #fff;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ── Header ── */
+    .header {
+      background: #1a5276;
+      color: #fff;
+      padding: 12px 16px;
+      flex-shrink: 0;
+    }
+
+    .header h1 {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+    }
+
+    .header p {
+      font-size: 11px;
+      opacity: 0.75;
+      margin-top: 2px;
+    }
+
+    /* ── Subject preview bar ── */
+    .subject-bar {
+      background: #eaf2fb;
+      border-bottom: 1px solid #c5d9f0;
+      padding: 8px 16px;
+      flex-shrink: 0;
+    }
+
+    .subject-bar label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #1a5276;
+      font-weight: 600;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .subject-preview {
+      font-size: 12px;
+      color: #323130;
+      font-family: monospace;
+      word-break: break-all;
+      min-height: 18px;
+    }
+
+    .subject-preview.empty {
+      color: #a19f9d;
+      font-family: "Segoe UI", sans-serif;
+      font-style: italic;
+    }
+
+    /* ── Email subject input ── */
+    .email-subject-row {
+      padding: 10px 16px;
+      border-bottom: 1px solid #edebe9;
+      flex-shrink: 0;
+    }
+
+    .email-subject-row label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #605e5c;
+      font-weight: 600;
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    .email-subject-row input {
+      width: 100%;
+      border: 1px solid #d2d0ce;
+      border-radius: 2px;
+      padding: 7px 10px;
+      font-size: 13px;
+      font-family: "Segoe UI", sans-serif;
+      color: #323130;
+    }
+
+    .email-subject-row input:focus {
+      outline: none;
+      border-color: #1a5276;
+      box-shadow: 0 0 0 1px #1a5276;
+    }
+
+    .email-subject-row input::placeholder { color: #a19f9d; }
+
+    /* ── Apply button ── */
+    .apply-row {
+      padding: 8px 16px;
+      border-bottom: 2px solid #edebe9;
+      flex-shrink: 0;
+    }
+
+    .btn-apply {
+      width: 100%;
+      padding: 8px 0;
+      background: #1a5276;
+      color: #fff;
+      border: none;
+      border-radius: 2px;
+      font-size: 13px;
+      font-family: "Segoe UI", sans-serif;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .btn-apply:hover { background: #154360; }
+    .btn-apply:disabled { background: #c8c6c4; cursor: default; }
+
+    /* ── Search box ── */
+    .search-row {
+      padding: 10px 16px 6px;
+      flex-shrink: 0;
+    }
+
+    .search-row input {
+      width: 100%;
+      border: 1px solid #d2d0ce;
+      border-radius: 2px;
+      padding: 7px 10px 7px 32px;
+      font-size: 13px;
+      font-family: "Segoe UI", sans-serif;
+      color: #323130;
+      background: #f3f2f1 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23605e5c' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E") no-repeat 10px center;
+    }
+
+    .search-row input:focus {
+      outline: none;
+      border-color: #1a5276;
+      background-color: #fff;
+      box-shadow: 0 0 0 1px #1a5276;
+    }
+
+    .search-row input::placeholder { color: #a19f9d; }
+
+    /* ── Job list ── */
+    .job-list-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 0 12px;
+    }
+
+    .section-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #605e5c;
+      font-weight: 600;
+      padding: 10px 16px 4px;
+    }
+
+    .job-item {
+      display: flex;
+      align-items: center;
+      padding: 9px 16px;
+      cursor: pointer;
+      border-bottom: 1px solid #f3f2f1;
+      gap: 10px;
+      transition: background 0.1s;
+    }
+
+    .job-item:hover { background: #f3f2f1; }
+
+    .job-item.selected {
+      background: #eaf2fb;
+      border-left: 3px solid #1a5276;
+      padding-left: 13px;
+    }
+
+    .job-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .job-number {
+      font-size: 12px;
+      font-weight: 700;
+      color: #1a5276;
+      font-family: monospace;
+    }
+
+    .job-title {
+      font-size: 12px;
+      color: #323130;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .star-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+      padding: 2px 4px;
+      flex-shrink: 0;
+      line-height: 1;
+      opacity: 0.4;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+
+    .star-btn:hover { opacity: 0.8; transform: scale(1.2); }
+    .star-btn.starred { opacity: 1; }
+
+    /* ── States ── */
+    .loading-state, .empty-state, .error-state {
+      padding: 24px 16px;
+      text-align: center;
+      color: #605e5c;
+      font-size: 13px;
+    }
+
+    .loading-state { color: #1a5276; }
+    .error-state { color: #a80000; }
+
+    .spinner {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 2px solid #c5d9f0;
+      border-top-color: #1a5276;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin-bottom: 8px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #107c10;
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 4px;
+      font-size: 12px;
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+      white-space: nowrap;
+      z-index: 999;
+    }
+
+    .toast.show { opacity: 1; }
+    .toast.error { background: #a80000; }
+
+    .divider {
+      height: 1px;
+      background: #edebe9;
+      margin: 4px 0;
+    }
+
+    .no-results {
+      padding: 16px;
+      text-align: center;
+      color: #a19f9d;
+      font-size: 12px;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="header">
+    <h1>GTH Construction – Job Select</h1>
+    <p>Pick a job to set your email subject</p>
+  </div>
+
+  <!-- Live subject preview -->
+  <div class="subject-bar">
+    <label>Subject Preview</label>
+    <div id="subjectPreview" class="subject-preview empty">No job selected yet…</div>
+  </div>
+
+  <!-- Email subject input -->
+  <div class="email-subject-row">
+    <label>Your Email Subject</label>
+    <input type="text" id="emailSubjectInput" placeholder="e.g. Quotation for Phase 2" oninput="updatePreview()" />
+  </div>
+
+  <!-- Apply button -->
+  <div class="apply-row">
+    <button class="btn-apply" id="applyBtn" onclick="applySubject()" disabled>Apply to Email Subject</button>
+  </div>
+
+  <!-- Search -->
+  <div class="search-row">
+    <input type="text" id="searchInput" placeholder="Search jobs…" oninput="filterJobs()" />
+  </div>
+
+  <!-- Job list -->
+  <div class="job-list-container" id="jobListContainer">
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <div>Loading jobs from SharePoint…</div>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ── Config ──────────────────────────────────────────────────────────────
+    const SHAREPOINT_SITE = "https://gthconstruction.sharepoint.com/sites/GTHConstructionLtd";
+    const LIST_NAME = "Job List";
+    const FAVOURITES_KEY = "gth_job_favourites";
+
+    // ── State ────────────────────────────────────────────────────────────────
+    let allJobs = [];
+    let favourites = new Set();
+    let selectedJob = null;
+    let userEmail = "";
+
+    // ── Init ─────────────────────────────────────────────────────────────────
+    Office.onReady(function () {
+      userEmail = Office.context.mailbox.userProfile.emailAddress || "unknown";
+      loadFavourites();
+      loadJobsFromSharePoint();
+
+      // Pre-fill email subject from current subject if it already has a job prefix
+      Office.context.mailbox.item.subject.getAsync(function (result) {
+        if (result.status === Office.AsyncResultStatus.Succeeded) {
+          var subject = (result.value || "").trim();
+          var parts = subject.split(/\s+-\s+/);
+          if (parts.length >= 3) {
+            document.getElementById("emailSubjectInput").value = parts.slice(2).join(" - ");
+            updatePreview();
+          }
+        }
+      });
+    });
+
+    // ── Load jobs from SharePoint REST API ───────────────────────────────────
+    async function loadJobsFromSharePoint() {
+      try {
+        const url = `${SHAREPOINT_SITE}/_api/web/lists/getbytitle('${encodeURIComponent(LIST_NAME)}')/items?$select=Title,Job_x0020_Title,Active&$filter=Active eq 1&$orderby=Title asc&$top=500`;
+
+        const response = await fetch(url, {
+          headers: {
+            "Accept": "application/json;odata=verbose",
+            "Content-Type": "application/json;odata=verbose"
+          },
+          credentials: "include"
+        });
+
+        if (!response.ok) throw new Error(`SharePoint returned ${response.status}`);
+
+        const data = await response.json();
+        const items = data.d.results;
+
+        allJobs = items.map(item => ({
+          number: item.Title,
+          title: item.Job_x0020_Title || item.JobTitle || ""
+        })).filter(j => j.number && j.title);
+
+        renderJobList();
+      } catch (err) {
+        console.error("SharePoint load error:", err);
+        showError("Could not load jobs from SharePoint. Make sure you're signed into Microsoft 365.<br><small>" + err.message + "</small>");
+      }
+    }
+
+    // ── Favourites (stored in localStorage per user) ─────────────────────────
+    function loadFavourites() {
+      try {
+        const stored = localStorage.getItem(FAVOURITES_KEY + "_" + userEmail);
+        if (stored) favourites = new Set(JSON.parse(stored));
+      } catch (e) {
+        favourites = new Set();
+      }
+    }
+
+    function saveFavourites() {
+      try {
+        localStorage.setItem(FAVOURITES_KEY + "_" + userEmail, JSON.stringify([...favourites]));
+      } catch (e) {}
+    }
+
+    function toggleFavourite(jobNumber, e) {
+      e.stopPropagation();
+      if (favourites.has(jobNumber)) {
+        favourites.delete(jobNumber);
+      } else {
+        favourites.add(jobNumber);
+        showToast("⭐ Added to favourites");
+      }
+      saveFavourites();
+      renderJobList();
+    }
+
+    // ── Render ───────────────────────────────────────────────────────────────
+    function filterJobs() {
+      renderJobList();
+    }
+
+    function renderJobList() {
+      const search = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+      const container = document.getElementById("jobListContainer");
+
+      const filtered = allJobs.filter(job => {
+        if (!search) return true;
+        return job.number.toLowerCase().includes(search) ||
+               job.title.toLowerCase().includes(search);
+      });
+
+      const favJobs = filtered.filter(j => favourites.has(j.number));
+      const otherJobs = filtered.filter(j => !favourites.has(j.number));
+
+      if (filtered.length === 0 && search) {
+        container.innerHTML = '<div class="no-results">No jobs match "' + escapeHtml(search) + '"</div>';
+        return;
+      }
+
+      let html = "";
+
+      if (favJobs.length > 0) {
+        html += '<div class="section-label">⭐ Favourites</div>';
+        favJobs.forEach(job => { html += buildJobItem(job); });
+        if (otherJobs.length > 0) html += '<div class="divider"></div>';
+      }
+
+      if (otherJobs.length > 0) {
+        if (favJobs.length > 0) {
+          html += '<div class="section-label">All Jobs</div>';
+        }
+        otherJobs.forEach(job => { html += buildJobItem(job); });
+      }
+
+      container.innerHTML = html;
+    }
+
+    function buildJobItem(job) {
+      const isSelected = selectedJob && selectedJob.number === job.number;
+      const isStarred = favourites.has(job.number);
+      return `
+        <div class="job-item ${isSelected ? "selected" : ""}" onclick="selectJob('${escapeAttr(job.number)}', '${escapeAttr(job.title)}')">
+          <div class="job-info">
+            <div class="job-number">${escapeHtml(job.number)}</div>
+            <div class="job-title">${escapeHtml(job.title)}</div>
+          </div>
+          <button class="star-btn ${isStarred ? "starred" : ""}"
+            onclick="toggleFavourite('${escapeAttr(job.number)}', event)"
+            title="${isStarred ? "Remove from favourites" : "Add to favourites"}">
+            ${isStarred ? "⭐" : "☆"}
+          </button>
+        </div>`;
+    }
+
+    // ── Select a job ─────────────────────────────────────────────────────────
+    function selectJob(number, title) {
+      selectedJob = { number, title };
+      updatePreview();
+      renderJobList();
+    }
+
+    // ── Preview & apply ──────────────────────────────────────────────────────
+    function updatePreview() {
+      const emailSubject = document.getElementById("emailSubjectInput").value.trim();
+      const preview = document.getElementById("subjectPreview");
+      const applyBtn = document.getElementById("applyBtn");
+
+      if (selectedJob && emailSubject) {
+        const full = `${selectedJob.number} - ${selectedJob.title} - ${emailSubject}`;
+        preview.textContent = full;
+        preview.classList.remove("empty");
+        applyBtn.disabled = false;
+      } else if (selectedJob) {
+        preview.textContent = `${selectedJob.number} - ${selectedJob.title} - (type your subject above)`;
+        preview.classList.add("empty");
+        applyBtn.disabled = true;
+      } else {
+        preview.textContent = "No job selected yet…";
+        preview.classList.add("empty");
+        applyBtn.disabled = true;
+      }
+    }
+
+    function applySubject() {
+      if (!selectedJob) return;
+      const emailSubject = document.getElementById("emailSubjectInput").value.trim();
+      if (!emailSubject) return;
+
+      const newSubject = `${selectedJob.number} - ${selectedJob.title} - ${emailSubject}`;
+
+      Office.context.mailbox.item.subject.setAsync(newSubject, function (result) {
+        if (result.status === Office.AsyncResultStatus.Succeeded) {
+          showToast("✅ Subject updated!");
+        } else {
+          showToast("❌ Could not update subject", true);
+        }
+      });
+    }
+
+    // ── Error state ──────────────────────────────────────────────────────────
+    function showError(msg) {
+      document.getElementById("jobListContainer").innerHTML =
+        `<div class="error-state">⚠️ ${msg}</div>`;
+    }
+
+    // ── Toast ────────────────────────────────────────────────────────────────
+    function showToast(msg, isError = false) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.className = "toast" + (isError ? " error" : "") + " show";
+      setTimeout(() => { t.className = "toast" + (isError ? " error" : ""); }, 2500);
+    }
+
+    // ── Helpers ──────────────────────────────────────────────────────────────
+    function escapeHtml(s) {
+      return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    }
+    function escapeAttr(s) {
+      return String(s).replace(/'/g, "\\'").replace(/"/g, "&quot;");
+    }
+  </script>
+</body>
+</html>
